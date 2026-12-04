@@ -17,6 +17,10 @@
 <style>
 .g-head{padding:52px 0 26px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;}
 .g-head h1{font-size:64px;line-height:.95;margin:0;letter-spacing:-.02em;}
+.g-head-cta{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px 22px;
+  background:var(--color-surface);border:2px solid var(--color-accent-200);border-radius:var(--radius-md);}
+.g-head-cta-title{font-family:var(--font-heading);font-size:20px;line-height:1.15;max-width:18ch;}
+.g-head-cta-sub{font-size:13px;color:var(--color-neutral-700);}
 .g-head p{margin:10px 0 0;font-size:17px;color:var(--color-neutral-700);max-width:46ch;}
 /* Justified rows: each print keeps its shape, rows fill the width, and the
    order reads left to right (newest first). --r is the print's width/height. */
@@ -57,7 +61,12 @@
   <header class="g-head">
     <div>
       <h1>Gallery</h1>
-      <p><!-- GALLERY:COUNT --> prints, newest first. Each one was printed once and handed to a guest on the spot. Tap any print to see it larger.</p>
+      <p>Each one was printed and handed to a guest on the spot. Tap any print to see it larger.</p>
+    </div>
+    <div class="g-head-cta">
+      <span class="g-head-cta-title">Want prints like these at your event?</span>
+      <a href="/#book" class="btn btn-primary">Check your date</a>
+      <span class="g-head-cta-sub">$0 to book · from $249</span>
     </div>
   </header>
 

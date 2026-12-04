@@ -9,12 +9,15 @@ const PORT = process.env.PORT || 3000;
 
 // ── Gallery: built from the images in assets/gallery/ ──────────────────
 // Every .jpg/.png in that folder appears on /gallery, newest first (highest
-// filename first — names are dates like 2026-11-18-230715.jpg). The newest
-// HOME_COUNT also fill the scrolling strip on the homepage. A same-named file
+// filename first — names are dates like 2026-11-18-230715.jpg). The homepage
+// strip shows the hand-picked best prints listed (one filename per line) in
+// assets/gallery/featured.txt, in that order; any slots left over are filled
+// with the newest prints. A same-named file
 // in assets/gallery/thumb/ is used as the small version if it exists.
 const GALLERY_DIR = path.join(ROOT, "assets", "gallery");
 const THUMB_DIR = path.join(GALLERY_DIR, "thumb");
 const HOME_COUNT = 12;
+const FEATURED_FILE = path.join(GALLERY_DIR, "featured.txt");
 
 // ── Hidden prints (managed from /admin) ────────────────────────────────
 // Hidden files stay on disk but vanish from every page and their public URLs
@@ -108,7 +111,12 @@ try {
   const photos = ALL_PHOTOS.filter((p) => !HIDDEN.has(p.name));
   const index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
-  const strip = photos.slice(0, HOME_COUNT)
+  let featured = [];
+  try { featured = fs.readFileSync(FEATURED_FILE, "utf8").split(/\r?\n/).map((l) => l.trim()).filter(Boolean); } catch (e) {}
+  const byName = new Map(photos.map((p) => [p.name, p]));
+  const homePicks = featured.map((n) => byName.get(n)).filter(Boolean);
+  for (const p of photos) { if (homePicks.length >= HOME_COUNT) break; if (!homePicks.includes(p)) homePicks.push(p); }
+  const strip = homePicks.slice(0, HOME_COUNT)
     .map((p, i) => '<figure class="reel-item">' + img(p, i, 3) + "</figure>");
   if (photos.length > HOME_COUNT) {
     strip.push('<a class="reel-item reel-more" href="/gallery"><span class="reel-more-n">' +
