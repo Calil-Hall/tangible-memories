@@ -70,7 +70,7 @@ const esc = (t) => t.replace(/[&<>"']/g, (c) =>
 function describe(file) {
   const base = file.replace(/\.[^.]+$/, "");
   const d = base.match(/^(\d{4})-(\d\d)-(\d\d)/);
-  if (d) return "Instant print from an event, " + MONTHS[+d[2] - 1] + " " + (+d[3]) + ", " + d[1];
+  if (d) return "Instant print handed to a guest at a Tangible Memories event, " + MONTHS[+d[2] - 1] + " " + (+d[3]) + ", " + d[1];
   return "Instant print: " + (base.replace(/^\d+[-_ ]*/, "").replace(/[-_]+/g, " ").trim() || "event photo");
 }
 
@@ -264,8 +264,20 @@ const TYPES = {
   ".ico": "image/x-icon",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
-  ".txt": "text/plain; charset=utf-8"
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8"
 };
+
+// Only these are public. Everything else in the repo (server.js, notes,
+// package.json, the design zip) stays private, and unknown URLs get a real 404
+// instead of a copy of the homepage, which search engines treat as duplicates.
+const PUBLIC_FILES = new Set(["index.html", "gallery.html", "robots.txt", "sitemap.xml", "llms.txt"]);
+const PUBLIC_DIRS = ["assets/"];
+function isPublic(rel) {
+  if (rel.split("/").some((part) => part.startsWith("."))) return false;
+  return PUBLIC_FILES.has(rel) || PUBLIC_DIRS.some((d) => rel.startsWith(d));
+}
+const NOT_FOUND = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Tangible Memories</title><style>body{font-family:system-ui,sans-serif;background:#f5ead8;color:#201e1d;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px}a{color:#8c491a;font-weight:700}</style></head><body><div><h1>That page isn\'t here.</h1><p><a href="/">Go to the homepage</a> or <a href="/gallery">see the gallery</a>.</p></div></body></html>';
 
 const server = http.createServer((req, res) => {
   // Decode, strip query string, and normalize to prevent path traversal.
@@ -289,10 +301,15 @@ const server = http.createServer((req, res) => {
     return res.end("Forbidden");
   }
 
+  if (!isPublic(rel)) {
+    res.writeHead(404, { "Content-Type": TYPES[".html"] });
+    return res.end(NOT_FOUND);
+  }
+
   fs.stat(filePath, (err, stat) => {
     if (err || !stat.isFile()) {
-      // Single-page site: fall back to index.html for unknown routes.
-      filePath = path.join(ROOT, "index.html");
+      res.writeHead(404, { "Content-Type": TYPES[".html"] });
+      return res.end(NOT_FOUND);
     }
     const page = PAGES[path.relative(ROOT, filePath)];
     if (page) {
@@ -301,7 +318,9 @@ const server = http.createServer((req, res) => {
     }
     const ext = path.extname(filePath).toLowerCase();
     const type = TYPES[ext] || "application/octet-stream";
-    res.writeHead(200, { "Content-Type": type });
+    const headers = { "Content-Type": type };
+    if (rel.startsWith("assets/")) headers["Cache-Control"] = "public, max-age=86400";
+    res.writeHead(200, headers);
     fs.createReadStream(filePath).pipe(res);
   });
 });
