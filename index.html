@@ -314,18 +314,27 @@ a:hover{color:var(--color-accent-800);}
 .status-line{font-size:13px;color:var(--color-accent-300);min-height:1em;}
 /* When a Google Calendar booking page is embedded, the panel goes single-column
    so the calendar gets full width; the copy/deposit sit above it. */
-.book-panel.has-embed{grid-template-columns:1fr;}
+.book-panel.has-embed{grid-template-columns:1fr 1fr;align-items:start;}
+.book-panel.has-embed.is-open{grid-template-columns:1fr;}
+.book-card{background:rgba(245,234,216,.07);border:1.5px solid rgba(245,234,216,.18);border-radius:var(--radius-md);
+  padding:24px;display:flex;flex-direction:column;gap:14px;}
+.book-card-title{font-family:var(--font-heading);font-size:26px;line-height:1.1;}
+.book-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--color-neutral-300);}
+.book-rule{font-size:14px;font-weight:600;color:var(--color-accent-300);}
+.book-panel.is-open .book-toggle{display:none;}
 .book-embed{display:flex;flex-direction:column;gap:16px;scroll-margin-top:24px;}
 .book-embed-note{font-size:15px;color:var(--color-neutral-300);}
 .embed-frame{background:var(--color-neutral-100);border-radius:var(--radius-md);overflow:hidden;
   box-shadow:var(--shadow-sm);}
-.embed-frame iframe{display:block;width:100%;min-height:700px;}
+.embed-frame iframe{display:block;width:100%;height:620px;}
 /* Google's booking widget needs more width than a phone-sized iframe gives it
    (day columns clip). Below 900px, swap the iframe for a button that opens the
    booking page directly — Google serves a proper mobile layout full-screen. */
 .book-open-btn{display:none;}
 @media (max-width:900px){
-  .embed-frame{display:none;}
+  .embed-frame{display:none !important;}
+  .book-panel.has-embed{grid-template-columns:1fr;gap:24px;}
+  .book-toggle{display:none;}
   .book-embed .book-open-btn{display:inline-flex;min-height:44px;}
 }
 
@@ -507,7 +516,7 @@ a:hover{color:var(--color-accent-800);}
       <h1>Premium Prints <br>At your event <br><span class="hero-from">Starting at $249</span></h1>
       <p class="hero-lead">A walking photo booth at your event. Every guest leaves with a one-of-a-kind photograph to keep for the rest of their life and relive the moment for years to come.</p>
       <div class="hero-cta">
-        <a href="#book" class="btn btn-primary">Book a 10-minute call</a>
+        <a href="#book" class="btn btn-primary">Book a 15-minute call</a>
         <a href="#prices" class="btn btn-secondary">See the package</a>
       </div>
       <div class="hero-chips">
@@ -560,7 +569,7 @@ a:hover{color:var(--color-accent-800);}
       <div class="card elev-sm">
         <div class="how-num">1</div>
         <div class="card-title">Book a quick call</div>
-        <p class="card-body">Pick a time on the calendar below. Ten minutes to cover the date, the place, and the crowd.</p>
+        <p class="card-body">Pick a time on the calendar below. Fifteen minutes to cover the date, the place, and the crowd.</p>
       </div>
       <div class="card elev-sm">
         <div class="how-num">2</div>
@@ -597,7 +606,7 @@ a:hover{color:var(--color-accent-800);}
           <li>Birthdays, showers, graduations, weddings, office parties, nights out</li>
           <li>$0 to book: your date is held once Calil confirms it by email</li>
           <li>Pay in full when the event wraps: card, Apple Pay, Cash App, Venmo or cash</li>
-          <li><span>Or prepay in full after your 10-minute call and take <span class="js-pct">10%</span> off, add-ons included: <span class="js-prepay">$314.10</span>, or <span class="js-prepay-first">$224.10</span> for your first event</span></li>
+          <li><span>Or prepay in full after your 15-minute call and take <span class="js-pct">10%</span> off, add-ons included: <span class="js-prepay">$314.10</span>, or <span class="js-prepay-first">$224.10</span> for your first event</span></li>
           <li>Need a different date? Ask, and it moves to an open date when one works</li>
         </ul>
         <button type="button" class="pkg-more" id="pkgMore">See everything included</button>
@@ -608,7 +617,7 @@ a:hover{color:var(--color-accent-800);}
           <div class="addon-row"><span>Extra magnetic sleeves</span><span class="amt" id="addonSleeve">+$5 each</span></div>
           <div class="addon-row"><span><span aria-hidden="true">💎 </span>Deluxe: Calil scans every print to digital and delivers the physical copies, plus a photo book and 5 extra magnetic sleeves</span><span class="amt" id="addonDeluxe">+$200</span></div>
         </div>
-        <a href="#book" class="btn btn-primary btn-block">Book a 10-minute call</a>
+        <a href="#book" class="btn btn-primary btn-block">Book a 15-minute call</a>
       </div>
       <div class="card elev-sm good-to-know">
         <div class="card-kicker">Good to know</div>
@@ -643,7 +652,7 @@ a:hover{color:var(--color-accent-800);}
         <div class="field"><label for="tm-name">Name</label><input class="input" id="tm-name" placeholder="Your name"></div>
         <div class="field"><label for="tm-contact">Email or Instagram</label><input class="input" id="tm-contact" placeholder="you@ or @handle"></div>
         <div class="form-two">
-          <div class="field"><label for="tm-date">Event date</label><input class="input" id="tm-date" type="date"></div>
+          <div class="field"><label for="tm-date">Event date</label><input class="input" id="tm-date" type="date" data-min-days="7"></div>
           <div class="field"><label for="tm-people">Guests</label><input class="input" id="tm-people" type="number" min="1" value="40"></div>
         </div>
         <div class="field"><label for="tm-notes">Event details</label><input class="input" id="tm-notes" placeholder="Occasion, venue, start time, add-ons"></div>
@@ -653,9 +662,18 @@ a:hover{color:var(--color-accent-800);}
         <span class="status-line" id="statusLine"></span>
       </form>
       <div class="book-embed" id="bookEmbed" hidden>
-        <div class="book-embed-note">Pick a time for your 10-minute call — you'll get a Google Calendar confirmation.</div>
-        <div class="embed-frame"><iframe id="bookEmbedFrame" title="Book a call with Tangible Memories" loading="lazy" style="border:0" width="100%" height="700" frameborder="0"></iframe></div>
-        <a id="bookEmbedOpen" class="btn btn-primary btn-block book-open-btn" target="_blank" rel="noopener">Pick a time on the booking calendar</a>
+        <div class="book-card">
+          <div class="book-card-title">Check your date</div>
+          <ul class="book-steps">
+            <li>Pick a time for a 15-minute call</li>
+            <li>Tell us your date, event type and city</li>
+            <li>Calil calls you and locks it in</li>
+          </ul>
+          <div class="book-rule">Events must be booked at least 7 days ahead.</div>
+          <button type="button" class="btn btn-primary btn-block book-toggle" id="bookToggle" aria-expanded="false" aria-controls="bookEmbedWrap">See open times</button>
+          <a id="bookEmbedOpen" class="btn btn-primary btn-block book-open-btn" target="_blank" rel="noopener">See open times</a>
+        </div>
+        <div class="embed-frame" id="bookEmbedWrap" hidden><iframe id="bookEmbedFrame" title="Book a call with Tangible Memories" loading="lazy" style="border:0" width="100%" height="620" frameborder="0"></iframe></div>
         <a href="https://ig.me/m/TangibleMemories4U" target="_blank" rel="noopener" class="btn btn-secondary btn-block dm-btn">Or DM @TangibleMemories4U</a>
       </div>
     </div>
@@ -794,15 +812,26 @@ a:hover{color:var(--color-accent-800);}
   var bookEmbed = document.getElementById("bookEmbed");
   var bookPanel = document.querySelector(".book-panel");
   if (config.bookingUrl) {
-    document.getElementById("bookEmbedFrame").src = config.bookingUrl;
+    var bookToggle = document.getElementById("bookToggle");
+    var bookWrap = document.getElementById("bookEmbedWrap");
+    if (bookToggle && bookWrap) bookToggle.addEventListener("click", function(){
+      var fr = document.getElementById("bookEmbedFrame");
+      if (!fr.src) fr.src = config.bookingUrl;
+      bookWrap.hidden = false; bookToggle.setAttribute("aria-expanded","true");
+      if (bookPanel) bookPanel.classList.add("is-open");
+      bookWrap.scrollIntoView({behavior:"smooth",block:"start"});
+    });
     document.getElementById("bookEmbedOpen").href = config.bookingUrl;
     bookForm.hidden = true;
     bookEmbed.hidden = false;
     if (bookPanel) bookPanel.classList.add("has-embed");
     var lead = document.querySelector(".book-lead");
     if (lead) lead.textContent =
-      "Limited dates each month. Grab a 10-minute call on the calendar and Calil will lock in your event.";
+      "Limited dates each month. Grab a 15-minute call and Calil will lock in your event.";
   }
+
+  (function(){ var d=document.getElementById("tm-date"); if(!d) return;
+    var t=new Date(); t.setDate(t.getDate()+7); d.min=t.toISOString().slice(0,10); })();
 
   // ── Derived-value rendering ─────────────────────────────────────────
   function submitLabel(){
